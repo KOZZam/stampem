@@ -17,11 +17,14 @@
   var CAP_MAX = 0.95;
   var GROWTH = 0.006;      // depth added per second while snowing
   var RIDGE_MAX = 2.4;     // ploughed drifts may pile up this high
-  var BRUSH = 38;          // plough radius in CSS px
+  var BRUSH = 62;          // plough radius in CSS px
 
   var cols, rows, depth, cap, grain, docW, docH;
   var vw, vh, dpr;
-  var small, sctx, img;    // low-res buffer for the visible part of the snow
+  var small, sctx, img;    // low-res buffer: soft body of the snow layer
+  var grains, gctx, gimg;  // full-res buffer: the tiny snow balls on top
+  var dirty = true, settleDirty = false, lastBuild = 0, builtX = -1, builtY = -1;
+  var STAMPS;              // pre-shaded little balls of a few sizes
   var flakes = [];
   var sprite;
   var last = null;
@@ -95,6 +98,11 @@
     small.height = Math.ceil(vh / CELL) + 3;
     sctx = small.getContext("2d");
     img = sctx.createImageData(small.width, small.height);
+    grains = document.createElement("canvas");
+    grains.width = vw; grains.height = vh;
+    gctx = grains.getContext("2d");
+    gimg = gctx.createImageData(vw, vh);
+    dirty = true;
   }
 
   /* ---------- settling ---------- */
@@ -108,6 +116,7 @@
         var i = y * cols + x;
         var w = (dx === 0 && dy === 0) ? 1 : (dx === 0 || dy === 0) ? 0.5 : 0.25;
         if (depth[i] < cap[i] * 1.15) depth[i] += amount * w;
+        settleDirty = true;
       }
     }
   }
@@ -118,6 +127,7 @@
     for (var i = 0; i < depth.length; i++) {
       if (depth[i] < cap[i]) depth[i] += add * (0.6 + 0.8 * grain[i]);
     }
+    settleDirty = true;
   }
 
   /* ---------- falling flakes (in view) ---------- */
@@ -194,7 +204,7 @@
 
   function wipeTo(x, y) {
     if (!depth) return;
-    if (!last) { plough(x, y, 0, 0); last = { x: x, y: y }; return; }
+    if (!last) { plough(x, y, 0, 0); last = { x: x, y: y }; dirty = true; return; }
     var dx = x - last.x, dy = y - last.y;
     var dist = Math.sqrt(dx * dx + dy * dy);
     if (dist < 2) return;
@@ -202,65 +212,117 @@
     var step = BRUSH / 4, steps = Math.min(80, Math.ceil(dist / step));
     for (var k = 1; k <= steps; k++) plough(last.x + dx * k / steps, last.y + dy * k / steps, ux, uy);
     last = { x: x, y: y };
+    dirty = true;
   }
 
   /* ---------- drawing ---------- */
 
-  function render() {
-    var sx = window.scrollX, sy = window.scrollY;
+  // cheap integer hash -> [0,1), so every cell keeps the same grains between frames
+  function hash(n) {
+    n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4);
+    n = Math.imul(n, 0x27d4eb2d); n = n ^ (n >>> 15);
+    return (n >>> 0) / 4294967296;
+  }
+
+  function makeStamps() {
+    var radii = [0.9, 1.25, 1.6, 2.0], out = [];
+    radii.forEach(function (r) {
+      var px = [], R = Math.ceil(r + 1);
+      for (var y = -R; y <= R; y++) {
+        for (var x = -R; x <= R; x++) {
+          var d = Math.sqrt(x * x + y * y);
+          var a = Math.max(0, Math.min(1, r + 0.5 - d));     // anti-aliased edge
+          if (a <= 0) continue;
+          // lit from the top left, shaded bottom right, small specular dot
+          var l = Math.max(-1, Math.min(1, -(x + y) / (r * 1.6)));
+          var c = 228 + l * 27;
+          var spec = (x === -1 && y === -1 && r >= 1.25) ? 1 : 0;
+          px.push(x, y, a, spec ? 255 : c, spec ? 255 : c - 2, spec ? 255 : Math.min(255, c + 8));
+        }
+      }
+      out.push(px);
+    });
+    return out;
+  }
+
+  function stamp(data, W, H, cx, cy, st, alpha) {
+    for (var k = 0; k < st.length; k += 6) {
+      var x = cx + st[k], y = cy + st[k + 1];
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      var o = (y * W + x) * 4;
+      var sa = st[k + 2] * alpha, da = data[o + 3] / 255;
+      var oa = sa + da * (1 - sa);
+      if (oa <= 0) continue;
+      var f = da * (1 - sa);
+      data[o] = (st[k + 3] * sa + data[o] * f) / oa;
+      data[o + 1] = (st[k + 4] * sa + data[o + 1] * f) / oa;
+      data[o + 2] = (st[k + 5] * sa + data[o + 2] * f) / oa;
+      data[o + 3] = oa * 255;
+    }
+  }
+
+  function build() {
+    var sx = Math.round(window.scrollX), sy = Math.round(window.scrollY);
+    builtX = sx; builtY = sy;
     var c0 = Math.floor(sx / CELL) - 1, r0 = Math.floor(sy / CELL) - 1;
+
+    // soft body: a thin veil under the grains so deep snow reads as a layer
     var w = small.width, h = small.height, data = img.data;
     for (var y = 0; y < h; y++) {
       var gy = r0 + y;
       for (var x = 0; x < w; x++) {
         var gx = c0 + x, o = (y * w + x) * 4;
         if (gx < 0 || gy < 0 || gx >= cols || gy >= rows) { data[o + 3] = 0; continue; }
-        var i = gy * cols + gx;
-        var d = depth[i];
-        if (d < 0.004) { data[o + 3] = 0; continue; }
-        // light from the top left: slopes facing it are bright, the others get a soft shadow
-        var ia = (gx > 0 && gy > 0) ? i - cols - 1 : i;
-        var ib = (gx < cols - 1 && gy < rows - 1) ? i + cols + 1 : i;
-        var slope = (depth[ia] - depth[ib]) * 1.2;
-        var shade = Math.max(-1, Math.min(1, slope));
-        var g = grain[i];
-        var base = 238 + g * 17;
-        var r = base, gg = base, b = Math.min(255, base + 6);
-        if (shade < 0) { r += shade * 48; gg += shade * 42; b += shade * 30; }
-        else { r = Math.min(255, r + shade * 20); gg = Math.min(255, gg + shade * 20); }
-        var a = d < 1 ? d * 0.72 : 0.72 + (d - 1) * 0.2;
-        a *= 0.85 + g * 0.3;
-        data[o] = r; data[o + 1] = gg; data[o + 2] = b;
-        data[o + 3] = Math.min(255, a * 255);
+        var d = depth[gy * cols + gx];
+        data[o] = 246; data[o + 1] = 244; data[o + 2] = 250;
+        data[o + 3] = Math.min(150, d * 70);
       }
     }
     sctx.putImageData(img, 0, 0);
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, vw, vh);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(small, c0 * CELL - sx, r0 * CELL - sy, w * CELL, h * CELL);
-
-    // sparkles: a few ice crystals catching the light
-    ctx.fillStyle = "rgba(255,255,255,.95)";
-    for (var yy = 1; yy < h - 1; yy++) {
-      var gy2 = r0 + yy;
-      if (gy2 < 0 || gy2 >= rows) continue;
-      for (var xx = 1; xx < w - 1; xx++) {
-        var gx2 = c0 + xx;
-        if (gx2 < 0 || gx2 >= cols) continue;
-        var k = gy2 * cols + gx2;
-        if (grain[k] > 0.985 && depth[k] > 0.3) {
-          ctx.fillRect(gx2 * CELL - sx + 2, gy2 * CELL - sy + 2, 1.4, 1.4);
+    // grains: each cell shows more little balls the deeper its snow is
+    var G = gimg.data, W = vw, H = vh;
+    G.fill(0);
+    var cEnd = Math.min(cols - 1, Math.ceil((sx + vw) / CELL) + 1);
+    var rEnd = Math.min(rows - 1, Math.ceil((sy + vh) / CELL) + 1);
+    for (var gy2 = Math.max(0, r0); gy2 <= rEnd; gy2++) {
+      for (var gx2 = Math.max(0, c0); gx2 <= cEnd; gx2++) {
+        var i = gy2 * cols + gx2, dd = depth[i];
+        if (dd < 0.03) continue;
+        var n = Math.min(9, Math.floor(dd * 3.4 + hash(i * 7 + 1)));
+        var bx = gx2 * CELL - sx, by = gy2 * CELL - sy;
+        for (var k = 0; k < n; k++) {
+          var hk = i * 16 + k * 3;
+          var ox = (hash(hk) * 1.3 - 0.15) * CELL;
+          var oy = (hash(hk + 1) * 1.3 - 0.15) * CELL;
+          var size = hash(hk + 2);
+          var st = STAMPS[size < 0.45 ? 0 : size < 0.8 ? 1 : size < 0.96 ? 2 : 3];
+          stamp(G, W, H, (bx + ox) | 0, (by + oy) | 0, st, 0.78 + 0.22 * grain[i]);
         }
       }
     }
+    gctx.putImageData(gimg, 0, 0);
+    dirty = false; settleDirty = false;
+  }
 
-    // flakes still in the air: big and soft when high, small and crisp near the ground
+  function render(now) {
+    var sx = window.scrollX, sy = window.scrollY;
+    if (dirty || Math.round(sx) !== builtX || Math.round(sy) !== builtY ||
+        (settleDirty && now - lastBuild > 450)) {
+      build();
+      lastBuild = now;
+    }
+    var c0 = Math.floor(builtX / CELL) - 1, r0 = Math.floor(builtY / CELL) - 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, vw, vh);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(small, c0 * CELL - builtX, r0 * CELL - builtY, small.width * CELL, small.height * CELL);
+    ctx.drawImage(grains, 0, 0, vw, vh);
+
+    // flakes still in the air: big and soft when high, a small crisp grain near the ground
     for (var f = 0; f < flakes.length; f++) {
       var fl = flakes[f];
-      var size = (3 + fl.z * 12) * fl.size;
+      var size = (2.4 + fl.z * 11) * fl.size;
       ctx.globalAlpha = Math.min(1, (1 - fl.z) * 2.5) * (0.6 + 0.35 * (1 - fl.z));
       ctx.drawImage(sprite, fl.x - sx - size / 2, fl.y - sy - size / 2, size, size);
     }
@@ -276,7 +338,7 @@
     snowfall(dt);
     spawnFlakes(dt);
     updateFlakes(dt, now / 1000);
-    render();
+    render(now);
     requestAnimationFrame(frame);
   }
 
@@ -298,6 +360,7 @@
   });
 
   sprite = makeSprite();
+  STAMPS = makeStamps();
   lastW = document.documentElement.clientWidth;
   setup();
   window.addEventListener("load", function () {
