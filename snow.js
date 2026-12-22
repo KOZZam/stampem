@@ -13,8 +13,8 @@
   var ctx = cv.getContext("2d");
 
   var CELL = 5;            // size of one snow cell in CSS px
-  var CAP_MIN = 0.45;      // fallen snow stops growing between these depths
-  var CAP_MAX = 0.95;
+  var CAP_MIN = 0.35;      // fallen snow stops growing between these depths
+  var CAP_MAX = 0.75;
   var GROWTH = 0.006;      // depth added per second while snowing
   var RIDGE_MAX = 2.4;     // ploughed drifts may pile up this high
   var BRUSH = 62;          // plough radius in CSS px
@@ -28,6 +28,10 @@
   var flakes = [];
   var sprite;
   var last = null;
+  // after this many wipe strokes the settled snow melts away; flakes keep falling
+  var STROKES_TO_MELT = 2, STROKE_MIN = 180, MELT_TIME = 1.6;
+  var strokes = 0, strokeDist = 0, strokeTimer = null;
+  var melting = false, meltStart = 0, cover = 1;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
 
@@ -122,6 +126,7 @@
   }
 
   function snowfall(dt) {
+    if (melting) return;
     // fine powder settles everywhere, until each spot reaches its own depth
     var add = GROWTH * dt;
     for (var i = 0; i < depth.length; i++) {
@@ -157,7 +162,7 @@
       f.x += (f.wind + Math.sin(t * 1.3 + f.sway) * 10) * dt;
       f.y += (Math.cos(t * 0.9 + f.sway) * 6 + 4) * dt;
       if (f.z <= 0) {
-        deposit(f.x, f.y, 0.12 * f.size);
+        if (!melting) deposit(f.x, f.y, 0.12 * f.size);
         flakes.splice(i, 1);
       }
     }
@@ -202,13 +207,26 @@
     }
   }
 
+  function endStroke() {
+    clearTimeout(strokeTimer);
+    if (strokeDist >= STROKE_MIN) {
+      strokes++;
+      if (strokes >= STROKES_TO_MELT && !melting) { melting = true; meltStart = 0; }
+    }
+    strokeDist = 0;
+    last = null;
+  }
+
   function wipeTo(x, y) {
-    if (!depth) return;
+    if (!depth || cover <= 0) return;
     if (!last) { plough(x, y, 0, 0); last = { x: x, y: y }; dirty = true; return; }
     var dx = x - last.x, dy = y - last.y;
     var dist = Math.sqrt(dx * dx + dy * dy);
     if (dist < 2) return;
     var ux = dx / dist, uy = dy / dist;
+    strokeDist += dist;
+    clearTimeout(strokeTimer);
+    strokeTimer = setTimeout(endStroke, 350);   // a pause ends the stroke
     var step = BRUSH / 4, steps = Math.min(80, Math.ceil(dist / step));
     for (var k = 1; k <= steps; k++) plough(last.x + dx * k / steps, last.y + dy * k / steps, ux, uy);
     last = { x: x, y: y };
@@ -275,7 +293,7 @@
         if (gx < 0 || gy < 0 || gx >= cols || gy >= rows) { data[o + 3] = 0; continue; }
         var d = depth[gy * cols + gx];
         data[o] = 246; data[o + 1] = 244; data[o + 2] = 250;
-        data[o + 3] = Math.min(150, d * 70);
+        data[o + 3] = Math.min(90, d * 38);
       }
     }
     sctx.putImageData(img, 0, 0);
@@ -289,7 +307,7 @@
       for (var gx2 = Math.max(0, c0); gx2 <= cEnd; gx2++) {
         var i = gy2 * cols + gx2, dd = depth[i];
         if (dd < 0.03) continue;
-        var n = Math.min(9, Math.floor(dd * 3.4 + hash(i * 7 + 1)));
+        var n = Math.min(8, Math.floor(dd * 2.4 + hash(i * 7 + 1)));
         var bx = gx2 * CELL - sx, by = gy2 * CELL - sy;
         for (var k = 0; k < n; k++) {
           var hk = i * 16 + k * 3;
@@ -297,7 +315,7 @@
           var oy = (hash(hk + 1) * 1.3 - 0.15) * CELL;
           var size = hash(hk + 2);
           var st = STAMPS[size < 0.45 ? 0 : size < 0.8 ? 1 : size < 0.96 ? 2 : 3];
-          stamp(G, W, H, (bx + ox) | 0, (by + oy) | 0, st, 0.78 + 0.22 * grain[i]);
+          stamp(G, W, H, (bx + ox) | 0, (by + oy) | 0, st, 0.4 + 0.2 * grain[i]);
         }
       }
     }
@@ -307,8 +325,12 @@
 
   function render(now) {
     var sx = window.scrollX, sy = window.scrollY;
-    if (dirty || Math.round(sx) !== builtX || Math.round(sy) !== builtY ||
-        (settleDirty && now - lastBuild > 450)) {
+    if (melting) {
+      if (!meltStart) meltStart = now;
+      cover = Math.max(0, 1 - (now - meltStart) / (MELT_TIME * 1000));
+    }
+    if (cover > 0 && (dirty || Math.round(sx) !== builtX || Math.round(sy) !== builtY ||
+        (settleDirty && now - lastBuild > 450))) {
       build();
       lastBuild = now;
     }
@@ -316,8 +338,12 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, vw, vh);
     ctx.imageSmoothingEnabled = true;
+    if (cover > 0) {
+    ctx.globalAlpha = cover;
     ctx.drawImage(small, c0 * CELL - builtX, r0 * CELL - builtY, small.width * CELL, small.height * CELL);
     ctx.drawImage(grains, 0, 0, vw, vh);
+    ctx.globalAlpha = 1;
+    }
 
     // flakes still in the air: big and soft when high, a small crisp grain near the ground
     for (var f = 0; f < flakes.length; f++) {
@@ -351,7 +377,8 @@
   document.addEventListener("touchmove", function (e) {
     var t = e.touches[0]; if (t) wipeTo(t.pageX, t.pageY);
   }, { passive: true });
-  document.documentElement.addEventListener("mouseleave", function () { last = null; });
+  document.documentElement.addEventListener("mouseleave", endStroke);
+  document.addEventListener("touchend", endStroke, { passive: true });
 
   var lastW = 0;
   window.addEventListener("resize", function () {
@@ -369,5 +396,5 @@
   });
   requestAnimationFrame(frame);
 
-  window.__snow = { wipeTo: wipeTo, reset: function () { last = null; } }; // for testing
+  window.__snow = { wipeTo: wipeTo, endStroke: endStroke }; // for testing
 })();
