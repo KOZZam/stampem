@@ -93,9 +93,12 @@
     .hero { padding: 28px 0 56px; }
     section { padding: 52px 0; }
   }
+  #powder { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; z-index: 50; }
+  @media (prefers-reduced-motion: reduce) { #powder { display: none; } }
 </style>
 </head>
 <body>
+<canvas id="powder" aria-hidden="true"></canvas>
 <div class="wrap">
 
   <header class="top">
@@ -323,6 +326,93 @@
   try { saved = localStorage.getItem("lang"); } catch (e) {}
   var param = new URLSearchParams(location.search).get("lang");
   setLang(param || saved || ((navigator.language || "").toLowerCase().indexOf("de") === 0 ? "de" : "en"));
+</script>
+
+<script>
+/* Powdered-sugar layer: covers the page; the cursor (or a finger) wipes it away. */
+(function () {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var cv = document.getElementById("powder");
+  var ctx = cv.getContext("2d");
+  var W = 0, H = 0, last = null;
+  var BRUSH = 56; // wipe radius in px
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function draw() {
+    W = document.documentElement.clientWidth;
+    H = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    cv.width = W; cv.height = H; cv.style.height = H + "px";
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, W, H);
+    var area = W * H;
+    // even dusting
+    ctx.fillStyle = "rgba(255,255,255,.18)";
+    ctx.fillRect(0, 0, W, H);
+    // puffy drifts
+    for (var i = 0, n = area / 4200; i < n; i++) {
+      var x = rand(0, W), y = rand(0, H), r = rand(18, 60);
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      var a = rand(.12, .32);
+      g.addColorStop(0, "rgba(255,255,255," + a + ")");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    }
+    // fine sugar grains
+    for (i = 0, n = area / 35; i < n; i++) {
+      ctx.fillStyle = "rgba(255,255,255," + rand(.25, .85).toFixed(2) + ")";
+      var s = Math.random() < .85 ? 1 : 2;
+      ctx.fillRect(rand(0, W), rand(0, H), s, s);
+    }
+    // a few sparkly crystals
+    for (i = 0, n = area / 2500; i < n; i++) {
+      ctx.fillStyle = "rgba(255,255,255,.95)";
+      ctx.beginPath(); ctx.arc(rand(0, W), rand(0, H), rand(1.2, 2.2), 0, 6.2832); ctx.fill();
+    }
+  }
+
+  function dab(x, y) {
+    var g = ctx.createRadialGradient(x, y, 0, x, y, BRUSH);
+    g.addColorStop(0, "rgba(0,0,0,1)");
+    g.addColorStop(.6, "rgba(0,0,0,.85)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, BRUSH, 0, 6.2832); ctx.fill();
+  }
+
+  function wipe(x, y) {
+    ctx.globalCompositeOperation = "destination-out";
+    if (last) {
+      var dx = x - last.x, dy = y - last.y, d = Math.sqrt(dx * dx + dy * dy);
+      var steps = Math.min(60, Math.ceil(d / 10));
+      for (var i = 1; i <= steps; i++) dab(last.x + dx * i / steps, last.y + dy * i / steps);
+    } else dab(x, y);
+    last = { x: x, y: y };
+  }
+
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "mouse" || e.pointerType === "pen") wipe(e.pageX, e.pageY);
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    var t = e.touches[0]; if (t) wipe(t.pageX, t.pageY);
+  }, { passive: true });
+  document.addEventListener("touchstart", function (e) {
+    var t = e.touches[0]; last = null; if (t) wipe(t.pageX, t.pageY);
+  }, { passive: true });
+  document.addEventListener("mouseleave", function () { last = null; });
+  document.addEventListener("pointerleave", function () { last = null; });
+
+  var lastW = 0;
+  function maybeRedraw() {
+    var w = document.documentElement.clientWidth;
+    if (w !== lastW) { lastW = w; last = null; draw(); }
+  }
+  window.addEventListener("resize", maybeRedraw);
+  window.addEventListener("load", function () { lastW = 0; maybeRedraw(); });
+  maybeRedraw();
+  window.__powderWipe = wipe; // for testing
+})();
 </script>
 </body>
 </html>
