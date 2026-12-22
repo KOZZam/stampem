@@ -66,6 +66,9 @@
   .notify { text-align: center; }
   .notify form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 24px auto 14px; max-width: 520px; }
   .notify input[type=email] { flex: 1 1 260px; font: 16px/1 var(--sans); padding: 14px 18px; border-radius: 999px; border: 1.5px solid var(--cream); background: transparent; color: var(--cream); }
+  .notify select { flex: 1 1 100%; font: 16px/1.2 var(--sans); padding: 13px 18px; border-radius: 999px; border: 1.5px solid var(--cream); background: transparent; color: var(--cream); appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23F6F2E9' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 18px center; }
+  .notify select option { color: #2A211D; background: #F6F2E9; }
   .notify input[type=email]::placeholder { color: var(--cream-soft); }
   .consent { display: flex; gap: 10px; align-items: flex-start; text-align: left; max-width: 520px; margin: 0 auto; font-size: 14px; color: var(--cream-soft); }
   .consent input { margin-top: 4px; accent-color: var(--cream); flex: none; width: 16px; height: 16px; }
@@ -143,6 +146,8 @@
       <!-- Set data-endpoint to the sign-up service URL. Until then, the form opens an email to us. -->
       <form id="notify-form" data-endpoint="" novalidate>
         <label for="notify-email" class="sr" style="position:absolute;left:-9999px" data-i18n="emailLabel">Email address</label>
+        <label for="notify-country" style="position:absolute;left:-9999px" data-i18n="countryLabel">Country (optional)</label>
+        <select id="notify-country" name="country"><option value="" data-i18n="countryPh">Your country (optional)</option></select>
         <input id="notify-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
         <button class="submit" type="submit" data-i18n="notifyBtn">Notify me</button>
         <label class="consent">
@@ -212,6 +217,8 @@
       notifyTitle: "Sichere dir als Erste:r einen Pass",
       notifyLead: "Hinterlass deine E-Mail-Adresse und wir sagen dir Bescheid, sobald der Verkauf startet.",
       emailLabel: "E-Mail-Adresse",
+      countryLabel: "Land (optional)",
+      countryPh: "Dein Land (optional)",
       notifyBtn: "Benachrichtige mich",
       consent: "Ich bin einverstanden, dass Stamp'em mir E-Mails zum Start des Passes schickt. Ich kann mich jederzeit abmelden.",
       privacyLink: "Datenschutzerklärung",
@@ -241,6 +248,20 @@
       contactLead: "Fragen, Ideen für eine Partnerschaft, oder möchtest du einen Stempel beherbergen? Schreib uns."
     }
   };
+  var COUNTRIES = "AF AL DZ AD AO AR AM AU AT AZ BS BH BD BY BE BA BR BG CA CL CN CO HR CY CZ DK EG EE FI FR GE DE GR HK HU IS IN ID IR IQ IE IL IT JP JO KZ KE KR KW LV LB LI LT LU MY MT MX MD MC ME MA NL NZ NG MK NO PK PE PH PL PT QA RO RS SA SG SK SI ZA ES LK SE CH TW TH TN TR UA AE GB US UZ VN".split(" ");
+  var countrySel = document.getElementById("notify-country");
+  COUNTRIES.forEach(function (c) { var o = document.createElement("option"); o.value = c; countrySel.appendChild(o); });
+  var otherOpt = document.createElement("option"); otherOpt.value = "OTHER"; countrySel.appendChild(otherOpt);
+  function countryName(code, lang) {
+    try { return new Intl.DisplayNames([lang], { type: "region" }).of(code); } catch (e) { return code; }
+  }
+  function fillCountries(lang) {
+    var opts = Array.prototype.slice.call(countrySel.options, 1, -1);
+    opts.forEach(function (o) { o.textContent = countryName(o.value, lang); });
+    opts.sort(function (a, b) { return a.textContent.localeCompare(b.textContent, lang); });
+    opts.forEach(function (o) { countrySel.insertBefore(o, otherOpt); });
+    otherOpt.textContent = lang === "de" ? "Anderes Land" : "Other country";
+  }
   var nodes = document.querySelectorAll("[data-i18n]");
   nodes.forEach(function (n) { n.setAttribute("data-en", n.textContent); });
 
@@ -257,6 +278,7 @@
     document.title = lang === "de"
       ? "Stamp'em · Wiener Stempelpass · Demnächst"
       : "Stamp'em · Vienna Tourist Passport · Coming soon";
+    fillCountries(lang);
     try { localStorage.setItem("lang", lang); } catch (e) {}
   }
 
@@ -277,14 +299,17 @@
     if (!email.value || !email.checkValidity()) { out.textContent = msg("msgEmail"); email.focus(); return; }
     if (!consent.checked) { out.textContent = msg("msgConsent"); consent.focus(); return; }
     var endpoint = form.getAttribute("data-endpoint");
+    var cc = countrySel.value;
+    var country = cc === "OTHER" ? "Other" : (cc ? countryName(cc, "en") : "");
     if (!endpoint) {
       location.href = "mailto:stampem@acreative.at?subject=" + encodeURIComponent("Notify me: passport sales") +
-        "&body=" + encodeURIComponent("Please notify me when Stamp'em passport sales start: " + email.value);
+        "&body=" + encodeURIComponent("Please notify me when Stamp'em passport sales start: " + email.value + (country ? "\nCountry: " + country : ""));
       out.textContent = msg("msgMail");
       return;
     }
     var data = new FormData();
     data.append("email", email.value);
+    if (country) data.append("country", country);
     fetch(endpoint, { method: "POST", body: data, mode: "no-cors" })
       .then(function () { out.textContent = msg("msgOk"); form.reset(); })
       .catch(function () { out.textContent = msg("msgErr"); });
