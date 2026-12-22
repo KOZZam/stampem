@@ -143,8 +143,8 @@
       <p class="eyebrow" data-i18n="notifyEyebrow">Stay in the loop</p>
       <h2 data-i18n="notifyTitle">Be the first to get a passport</h2>
       <p data-i18n="notifyLead">Leave your email and we'll let you know when passport sales start.</p>
-      <!-- Set data-endpoint to the sign-up service URL. Until then, the form opens an email to us. -->
-      <form id="notify-form" data-endpoint="" novalidate>
+      <!-- Sign-ups go to the "Stamp'em Waitlist" Google Form (fields: Email Address, Country). If data-endpoint is empty, the form opens an email to us instead. -->
+      <form id="notify-form" data-endpoint="https://docs.google.com/forms/d/e/1FAIpQLSdglthODGKAzfj_M_aFxH1V0ASlm1zViqAbE6VtNkn3FoVH8A/formResponse" data-field-email="entry.304489006" data-field-country="entry.1094752589" novalidate>
         <label for="notify-email" class="sr" style="position:absolute;left:-9999px" data-i18n="emailLabel">Email address</label>
         <label for="notify-country" style="position:absolute;left:-9999px" data-i18n="countryLabel">Country (optional)</label>
         <select id="notify-country" name="country"><option value="" data-i18n="countryPh">Your country (optional)</option></select>
@@ -307,12 +307,16 @@
       out.textContent = msg("msgMail");
       return;
     }
-    var data = new FormData();
-    data.append("email", email.value);
-    if (country) data.append("country", country);
+    var data = new URLSearchParams();
+    data.append(form.getAttribute("data-field-email"), email.value);
+    if (country) data.append(form.getAttribute("data-field-country"), country);
+    var btn = form.querySelector("button.submit");
+    btn.disabled = true;
+    // Google Forms sends no CORS headers, so the response can't be read; a network error is the only failure we can see.
     fetch(endpoint, { method: "POST", body: data, mode: "no-cors" })
       .then(function () { out.textContent = msg("msgOk"); form.reset(); })
-      .catch(function () { out.textContent = msg("msgErr"); });
+      .catch(function () { out.textContent = msg("msgErr"); })
+      .then(function () { btn.disabled = false; });
   });
 
   var saved = null;
