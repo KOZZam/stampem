@@ -89,3 +89,21 @@ footer a { color: var(--cream); }
 .faq h3 { font-family: var(--serif); font-size: 20px; margin: 28px 0 6px; }
 .faq p { max-width: 680px; color: var(--cream-soft); }
 .sr { position: absolute; left: -9999px; }
+
+.guide-list { list-style: none; margin: 0; padding: 0; }
+.guide-list li { padding: 14px 0; border-bottom: 1px dashed var(--line); }
+.guide-list li:last-child { border-bottom: 0; }
+.guide-list a { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.guide-list span { display: block; color: var(--cream-soft); }
+
+.guide { max-width: 700px; padding: 32px 0 64px; }
+.guide h1 { font-size: clamp(32px, 5vw, 46px); }
+.guide h2 { font-size: 25px; line-height: 1.25; margin: 44px 0 12px; }
+.guide li { margin-bottom: 8px; }
+.guide .byline, .guide .small { color: var(--cream); font-size: 15px; }
+.guide .byline { margin-bottom: 28px; }
+.guide .table { overflow-x: auto; margin: 0 0 16px; }
+.guide table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.guide th, .guide td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); }
+.promo { background: var(--red-deep); border: 1px solid var(--line); border-radius: 10px; padding: 24px; margin: 48px 0 0; }
+.promo h2 { margin-top: 0; }
