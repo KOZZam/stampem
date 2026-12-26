@@ -2,174 +2,164 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+  // German-speaking visitors go to /de/ unless they picked English with the switch.
+  (function () {
+    var saved = null, asked = new URLSearchParams(location.search).get("lang");
+    try { saved = localStorage.getItem("lang"); } catch (e) {}
+    var lang = asked || saved || ((navigator.language || "").toLowerCase().indexOf("de") === 0 ? "de" : "en");
+    if (lang === "de") location.replace("/de/" + location.hash);
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stamp'em · Vienna Tourist Passport · Coming soon</title>
-<meta name="description" content="Stamp'em is a printed tourist passport for Vienna. Collect stamps around the city and scan each page for a digital guide. Coming soon.">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<meta property="og:title" content="Stamp'em · Vienna Tourist Passport">
-<meta property="og:description" content="Discover Vienna, one stamp at a time. Coming soon.">
-<style>
-  :root {
-    --red: #C8341C;
-    --red-deep: #B02C16;
-    --cream: #F6F2E9;
-    --cream-soft: rgba(246, 242, 233, .78);
-    --line: rgba(246, 242, 233, .35);
-    --card: rgba(0, 0, 0, .09);
-    --ink: #2A211D;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+<title>Vienna Tourist Passport with Stamps to Collect | Stamp'em</title>
+<meta name="description" content="A printed Vienna passport for travellers: collect stamps at landmarks, cafés and markets, and keep it as a travel journal. Coming soon.">
+<link rel="canonical" href="https://stampem.acreative.at/">
+<link rel="alternate" hreflang="en" href="https://stampem.acreative.at/">
+<link rel="alternate" hreflang="de" href="https://stampem.acreative.at/de/">
+<link rel="alternate" hreflang="x-default" href="https://stampem.acreative.at/">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stamp'em">
+<meta property="og:url" content="https://stampem.acreative.at/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Vienna Tourist Passport: collect the city, stamp by stamp">
+<meta property="og:description" content="A printed Vienna passport for travellers: collect stamps at landmarks, cafés and markets, and keep it as a travel journal. Coming soon.">
+<meta property="og:image" content="https://stampem.acreative.at/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://stampem.acreative.at/#org",
+   "name": "Stamp'em",
+   "url": "https://stampem.acreative.at/",
+   "logo": "https://stampem.acreative.at/logo.svg",
+   "email": "stampem@acreative.at",
+   "description": "A printed Vienna passport for travellers: collect stamps at landmarks, cafés and markets, and keep it as a travel journal. Coming soon.",
+   "founder": [
+    {
+     "@type": "Person",
+     "name": "Yeva Povalinska",
+     "sameAs": "https://www.linkedin.com/in/yeva-povalinska/"
+    },
+    {
+     "@type": "Person",
+     "name": "Anastasiia Kozlova",
+     "sameAs": "https://www.linkedin.com/in/kozlovaanastasiia/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://stampem.acreative.at/#site",
+   "name": "Stamp'em",
+   "url": "https://stampem.acreative.at/",
+   "inLanguage": [
+    "en",
+    "de"
+   ],
+   "publisher": {
+    "@id": "https://stampem.acreative.at/#org"
+   }
   }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--red);
-    color: var(--cream);
-    font-family: var(--sans);
-    font-size: 17px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: var(--cream); }
-  :focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
-  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
-
-  header.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
-  .brand { font-family: var(--serif); font-weight: 700; font-size: 20px; color: var(--cream); text-decoration: none; }
-  .lang { display: inline-flex; border: 1.5px solid var(--cream); border-radius: 999px; overflow: hidden; }
-  .lang button { font: 600 13px/1 var(--sans); letter-spacing: .06em; padding: 8px 14px; border: 0; background: transparent; color: var(--cream); cursor: pointer; }
-  .lang button[aria-pressed="true"] { background: var(--cream); color: var(--red); }
-  .lang button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
-
-  .hero { text-align: center; padding: 48px 0 72px; }
-  .hero img.logo { width: 168px; height: 168px; transform: rotate(-4deg); filter: drop-shadow(0 8px 18px rgba(60, 10, 0, .3)); }
-  .badge { display: inline-block; margin: 32px 0 18px; font: 700 12px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--cream); border: 1.5px dashed var(--cream); border-radius: 4px; padding: 8px 12px; }
-  h1 { font-family: var(--serif); font-size: clamp(36px, 6vw, 58px); line-height: 1.1; margin: 0 0 14px; font-weight: 700; }
-  .tagline { font-family: var(--serif); font-style: italic; font-size: clamp(19px, 2.6vw, 24px); color: var(--cream-soft); margin: 0 0 32px; }
-  .cta, button.submit { display: inline-block; background: var(--cream); color: var(--red); text-decoration: none; font: 600 16px/1 var(--sans); padding: 15px 26px; border-radius: 999px; border: 0; cursor: pointer; }
-  .cta:hover, button.submit:hover { background: #fff; }
-
-  section { padding: 64px 0; border-top: 1px dashed var(--line); }
-  h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 20px; font-weight: 700; }
-  .eyebrow { font: 700 12px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--cream-soft); margin: 0 0 10px; }
-  .lead { font-size: 19px; max-width: 680px; }
-  p { margin: 0 0 16px; }
-
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 36px 0 28px; padding: 0; list-style: none; counter-reset: s; }
-  .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 20px; counter-increment: s; }
-  .steps li::before { content: counter(s); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--cream); font: 700 17px/1 var(--serif); margin-bottom: 12px; transform: rotate(-8deg); }
-  .steps h3 { margin: 0 0 6px; font-size: 18px; }
-  .steps p { margin: 0; color: var(--cream-soft); font-size: 15.5px; }
-  .note { color: var(--cream-soft); font-size: 15.5px; max-width: 680px; }
-
-  .notify { text-align: center; }
-  .notify form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 24px auto 14px; max-width: 520px; }
-  .notify input[type=email] { flex: 1 1 260px; font: 16px/1 var(--sans); padding: 14px 18px; border-radius: 999px; border: 1.5px solid var(--cream); background: transparent; color: var(--cream); }
-  .notify select { flex: 1 1 100%; font: 16px/1.2 var(--sans); padding: 13px 18px; border-radius: 999px; border: 1.5px solid var(--cream); background: transparent; color: var(--cream); appearance: none; -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23F6F2E9' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 18px center; }
-  .notify select option { color: #2A211D; background: #F6F2E9; }
-  .notify input[type=email]::placeholder { color: var(--cream-soft); }
-  .consent { display: flex; gap: 10px; align-items: flex-start; text-align: left; max-width: 520px; margin: 0 auto; font-size: 14px; color: var(--cream-soft); }
-  .consent input { margin-top: 4px; accent-color: var(--cream); flex: none; width: 16px; height: 16px; }
-  .form-msg { min-height: 1.6em; margin-top: 14px; font-weight: 600; }
-
-  .founders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 24px; }
-  .person { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .person .name { font-family: var(--serif); font-size: 21px; font-weight: 700; margin: 0; }
-  .person .role { color: var(--cream-soft); font-size: 14.5px; margin: 2px 0 0; }
-  .li { flex: none; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--cream); border: 1.5px solid var(--cream); border-radius: 999px; padding: 7px 12px; }
-  .li:hover { background: var(--cream); color: var(--red); }
-  .li svg { width: 15px; height: 15px; fill: currentColor; }
-
-  .contact { text-align: center; }
-  .contact .mail { font-family: var(--serif); font-size: clamp(22px, 4vw, 32px); font-weight: 700; text-decoration: none; border-bottom: 2px solid currentColor; }
-
-  footer { padding: 28px 0 40px; color: var(--cream-soft); font-size: 14px; text-align: center; border-top: 1px dashed var(--line); }
-  footer a { color: var(--cream); }
-
-  @media (max-width: 720px) {
-    .steps, .founders { grid-template-columns: 1fr; }
-    .hero { padding: 28px 0 56px; }
-    section { padding: 52px 0; }
-  }
-  #snow { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 50; }
-  @media (prefers-reduced-motion: reduce) { #snow { display: none; } }
-</style>
+ ]
+}
+</script>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
 
   <header class="top">
-    <a class="brand" href="#">Stamp'em</a>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-set-lang="de" aria-pressed="false">DE</button>
-    </div>
+    <a class="brand" href="/">Stamp'em</a>
+    <nav class="lang" aria-label="Language">
+      <a href="/" hreflang="en" data-set-lang="en" aria-current="page">EN</a>
+      <a href="/de/" hreflang="de" data-set-lang="de">DE</a>
+    </nav>
   </header>
 
   <main>
     <div class="hero">
-      <img class="logo" src="logo-cream.svg" alt="Stamp'em logo">
-      <div><span class="badge" data-i18n="badge">Coming soon</span></div>
-      <h1 data-i18n="title">Vienna Tourist Passport</h1>
-      <p class="tagline" data-i18n="tagline">Discover Vienna, one stamp at a time.</p>
-      <a class="cta" href="#notify" data-i18n="cta">Notify me</a>
+      <img class="logo" src="/logo-cream.svg" width="168" height="168" alt="Stamp'em logo">
+      <div><span class="badge">Coming soon</span></div>
+      <h1>Vienna Tourist Passport</h1>
+      <p class="tagline">Discover Vienna, one stamp at a time.</p>
+      <a class="cta" href="#notify">Notify me</a>
     </div>
 
     <section id="about">
-      <p class="eyebrow" data-i18n="aboutEyebrow">About</p>
-      <h2 data-i18n="aboutTitle">A stamp-collecting adventure through Vienna</h2>
-      <p class="lead" data-i18n="aboutLead">Stamp'em is a printed tourist passport for Vienna. Visitors collect unique stamps at major attractions, local cafés, independent shops, markets and cultural spaces around the city.</p>
-      <p data-i18n="aboutInspo">The idea comes from our own trips across Asia, where collecting stamps turns discovering a culture into a game. We want to make exploring Vienna an interactive adventure, and help tourists find the local places that make the city special.</p>
+      <p class="eyebrow">About</p>
+      <h2>A stamp-collecting adventure through Vienna</h2>
+      <p class="lead">Stamp'em is a printed tourist passport for Vienna. You collect a different stamp at each stop: major attractions, local cafés, independent shops, markets and cultural spaces around the city.</p>
+      <p>The idea comes from our own trips across Asia, where collecting stamps turns discovering a culture into a game. We want to make exploring Vienna an interactive adventure, and help tourists find the local places that make the city special.</p>
 
       <ol class="steps">
         <li>
-          <h3 data-i18n="s1t">Get your passport</h3>
-          <p data-i18n="s1p">Pick a route that sparks your interest, from Imperial Vienna to galleries, parks and local favourites.</p>
+          <h3>Get your passport</h3>
+          <p>Pick a route that sparks your interest, from Imperial Vienna to galleries, parks and local favourites.</p>
         </li>
         <li>
-          <h3 data-i18n="s2t">Collect the stamps</h3>
-          <p data-i18n="s2p">Every stop is a page with space for its own stamp, hosted by landmarks and local businesses.</p>
+          <h3>Collect the stamps</h3>
+          <p>Every stop is a page with space for its own stamp, hosted by landmarks and local businesses.</p>
         </li>
         <li>
-          <h3 data-i18n="s3t">Scan for the story</h3>
-          <p data-i18n="s3p">A QR code on each page opens a guide with history, hidden gems nearby, seasonal tips and the way to the next stop.</p>
+          <h3>Scan for the story</h3>
+          <p>A QR code on each page opens a guide with history, hidden gems nearby, seasonal tips and the way to the next stop.</p>
         </li>
       </ol>
 
-      <p class="note" data-i18n="aboutNote">Collect them all and get a unique Viennese gift. We are currently preparing the first edition.</p>
+      <p class="note">We are preparing the first edition, planned around 20 stops, from Stephansdom, the Hofburg and Schönbrunn to the Naschmarkt, the Prater and the wine taverns of Grinzing. Collect them all and get a unique Viennese gift.</p>
     </section>
 
     <section id="notify" class="notify">
-      <p class="eyebrow" data-i18n="notifyEyebrow">Stay in the loop</p>
-      <h2 data-i18n="notifyTitle">Be the first to get a passport</h2>
-      <p data-i18n="notifyLead">Leave your email and we'll let you know when passport sales start.</p>
+      <p class="eyebrow">Stay in the loop</p>
+      <h2>Be the first to get a passport</h2>
+      <p>Leave your email and we'll let you know when passport sales start.</p>
       <!-- Sign-ups go to the "Stamp'em Waitlist" Google Form (fields: Email Address, Country). If data-endpoint is empty, the form opens an email to us instead. -->
       <form id="notify-form" data-endpoint="https://docs.google.com/forms/d/e/1FAIpQLSdglthODGKAzfj_M_aFxH1V0ASlm1zViqAbE6VtNkn3FoVH8A/formResponse" data-field-email="entry.304489006" data-field-country="entry.1094752589" novalidate>
-        <label for="notify-email" class="sr" style="position:absolute;left:-9999px" data-i18n="emailLabel">Email address</label>
-        <label for="notify-country" style="position:absolute;left:-9999px" data-i18n="countryLabel">Country (optional)</label>
-        <select id="notify-country" name="country"><option value="" data-i18n="countryPh">Your country (optional)</option></select>
+        <label for="notify-email" class="sr">Email address</label>
+        <label for="notify-country" class="sr">Country (optional)</label>
+        <select id="notify-country" name="country"><option value="">Your country (optional)</option></select>
         <input id="notify-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
-        <button class="submit" type="submit" data-i18n="notifyBtn">Notify me</button>
+        <button class="submit" type="submit">Notify me</button>
         <label class="consent">
           <input id="notify-consent" type="checkbox" required>
-          <span><span data-i18n="consent">I agree that Stamp'em may email me about the passport launch. I can unsubscribe at any time.</span> <a href="impressum.html#privacy" data-i18n="privacyLink">Privacy policy</a></span>
+          <span><span>I agree that Stamp'em may email me about the passport launch. I can unsubscribe at any time.</span> <a href="/impressum.html?lang=en#privacy">Privacy policy</a></span>
         </label>
       </form>
       <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
     </section>
 
+    <section id="faq" class="faq">
+      <p class="eyebrow">Questions</p>
+      <h2>About the passport</h2>
+      <h3>Can I buy the passport already?</h3>
+      <p>Not yet. We are preparing the first edition. Leave your email above and we'll tell you when sales start.</p>
+      <h3>Is it the same as the Vienna Pass or the Vienna City Card?</h3>
+      <p>No. Those are sightseeing and transport cards. Stamp'em is a souvenir and a city game: it does not include entry tickets or public transport.</p>
+      <h3>Which places are in it?</h3>
+      <p>The first edition is planned around 20 stops: classic sights such as Stephansdom, the Hofburg, Belvedere and Schönbrunn, and places with everyday Viennese life such as Café Sperl, the Naschmarkt, Spittelberg and Grinzing. The final list of stamp points is still being confirmed.</p>
+      <h3>Can I use it as a travel journal or scrapbook?</h3>
+      <p>Yes. Besides the stamp pages, it has space to write, to sketch, and to stick in a photo, ticket or postcard.</p>
+      <h3>Do I have to follow a fixed route?</h3>
+      <p>No. Follow the pages in order, pick a route by theme, or simply wander.</p>
+    </section>
+
     <section id="founders">
-      <p class="eyebrow" data-i18n="foundersEyebrow">Founders</p>
-      <h2 data-i18n="foundersTitle">Who we are</h2>
-      <p class="lead" data-i18n="foundersLead">Vienna became our second home, and we would like tourists to have fun while exploring its treasures.</p>
+      <p class="eyebrow">Founders</p>
+      <h2>Who we are</h2>
+      <p class="lead">Vienna became our second home, and we would like tourists to have fun while exploring its treasures.</p>
       <div class="founders">
         <div class="person">
           <div>
             <p class="name">Yeva Povalinska</p>
-            <p class="role" data-i18n="cofounder">Co-founder</p>
+            <p class="role">Co-founder</p>
           </div>
           <a class="li" href="https://www.linkedin.com/in/yeva-povalinska/" target="_blank" rel="noopener" aria-label="Yeva Povalinska on LinkedIn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
@@ -179,7 +169,7 @@
         <div class="person">
           <div>
             <p class="name">Anastasiia Kozlova</p>
-            <p class="role" data-i18n="cofounder">Co-founder</p>
+            <p class="role">Co-founder</p>
           </div>
           <a class="li" href="https://www.linkedin.com/in/kozlovaanastasiia/" target="_blank" rel="noopener" aria-label="Anastasiia Kozlova on LinkedIn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
@@ -190,144 +180,19 @@
     </section>
 
     <section id="contact" class="contact">
-      <p class="eyebrow" data-i18n="contactEyebrow">Contact</p>
-      <h2 data-i18n="contactTitle">Let's talk</h2>
-      <p data-i18n="contactLead">Questions, partnership ideas, or want to host a stamp? Write to us.</p>
+      <p class="eyebrow">Contact</p>
+      <h2>Let's talk</h2>
+      <p>Questions, partnership ideas, or want to host a stamp? Write to us.</p>
       <a class="mail" href="mailto:stampem@acreative.at">stampem@acreative.at</a>
     </section>
   </main>
 
   <footer>
-    <p>© 2026 Stamp'em · Yeva Povalinska &amp; Anastasiia Kozlova · Vienna · <a href="impressum.html" data-i18n="imprint">Imprint &amp; privacy</a></p>
+    <p>© 2026 Stamp'em · Yeva Povalinska &amp; Anastasiia Kozlova · Vienna · <a href="/impressum.html?lang=en">Imprint &amp; privacy</a></p>
   </footer>
 </div>
 
-<script>
-  var MSG_EN = {
-    msgEmail: "Please enter a valid email address.",
-    msgConsent: "Please tick the consent box.",
-    msgOk: "Thank you! We'll let you know when sales start.",
-    msgMail: "Your email app will open. Send the message to sign up.",
-    msgErr: "Sorry, that didn't work. Please write to stampem@acreative.at."
-  };
-  var T = {
-    de: {
-      badge: "Demnächst",
-      title: "Der Wiener Stempelpass",
-      tagline: "Entdecke Wien, Stempel für Stempel.",
-      cta: "Benachrichtige mich",
-      notifyEyebrow: "Bleib informiert",
-      notifyTitle: "Sichere dir als Erste:r einen Pass",
-      notifyLead: "Hinterlass deine E-Mail-Adresse und wir sagen dir Bescheid, sobald der Verkauf startet.",
-      emailLabel: "E-Mail-Adresse",
-      countryLabel: "Land (optional)",
-      countryPh: "Dein Land (optional)",
-      notifyBtn: "Benachrichtige mich",
-      consent: "Ich bin einverstanden, dass Stamp'em mir E-Mails zum Start des Passes schickt. Ich kann mich jederzeit abmelden.",
-      privacyLink: "Datenschutzerklärung",
-      imprint: "Impressum & Datenschutz",
-      msgEmail: "Bitte gib eine gültige E-Mail-Adresse ein.",
-      msgConsent: "Bitte bestätige die Einwilligung.",
-      msgOk: "Danke! Wir melden uns, sobald der Verkauf startet.",
-      msgMail: "Dein E-Mail-Programm öffnet sich. Sende die Nachricht ab, um dich anzumelden.",
-      msgErr: "Das hat leider nicht geklappt. Schreib uns an stampem@acreative.at.",
-      aboutEyebrow: "Über uns",
-      aboutTitle: "Ein Stempel-Abenteuer durch Wien",
-      aboutLead: "Stamp'em ist ein gedruckter Stempelpass für Wien. Besucher:innen sammeln einzigartige Stempel bei bekannten Sehenswürdigkeiten, in Kaffeehäusern, unabhängigen Geschäften, auf Märkten und an Kulturorten in der ganzen Stadt.",
-      aboutInspo: "Die Idee stammt von unseren eigenen Reisen durch Asien, wo das Stempelsammeln das Entdecken einer Kultur zum Spiel macht. Wir möchten Wien zu einem interaktiven Abenteuer machen und Tourist:innen zu den lokalen Orten führen, die diese Stadt besonders machen.",
-      s1t: "Hol dir deinen Pass",
-      s1p: "Wähle die Route, die dich am meisten reizt: vom kaiserlichen Wien über Galerien und Parks bis zu lokalen Lieblingsorten.",
-      s2t: "Sammle die Stempel",
-      s2p: "Jeder Halt ist eine Seite mit Platz für den eigenen Stempel, den Sehenswürdigkeiten und lokale Betriebe bereithalten.",
-      s3t: "Scanne die Geschichte",
-      s3p: "Ein QR-Code auf jeder Seite öffnet einen Guide mit Geschichte, versteckten Juwelen in der Nähe, saisonalen Tipps und dem Weg zum nächsten Halt.",
-      aboutNote: "Sammle alle Stempel und erhalte ein einzigartiges Wiener Geschenk. Derzeit bereiten wir die erste Ausgabe vor.",
-      foundersEyebrow: "Gründerinnen",
-      foundersTitle: "Wer wir sind",
-      foundersLead: "Wien ist unser zweites Zuhause geworden, und wir möchten, dass Tourist:innen beim Entdecken seiner Schätze Spaß haben.",
-      cofounder: "Mitgründerin",
-      contactEyebrow: "Kontakt",
-      contactTitle: "Schreib uns",
-      contactLead: "Fragen, Ideen für eine Partnerschaft, oder möchtest du einen Stempel beherbergen? Schreib uns."
-    }
-  };
-  var COUNTRIES = "AF AL DZ AD AO AR AM AU AT AZ BS BH BD BY BE BA BR BG CA CL CN CO HR CY CZ DK EG EE FI FR GE DE GR HK HU IS IN ID IR IQ IE IL IT JP JO KZ KE KR KW LV LB LI LT LU MY MT MX MD MC ME MA NL NZ NG MK NO PK PE PH PL PT QA RO RS SA SG SK SI ZA ES LK SE CH TW TH TN TR UA AE GB US UZ VN".split(" ");
-  var countrySel = document.getElementById("notify-country");
-  COUNTRIES.forEach(function (c) { var o = document.createElement("option"); o.value = c; countrySel.appendChild(o); });
-  var otherOpt = document.createElement("option"); otherOpt.value = "OTHER"; countrySel.appendChild(otherOpt);
-  function countryName(code, lang) {
-    try { return new Intl.DisplayNames([lang], { type: "region" }).of(code); } catch (e) { return code; }
-  }
-  function fillCountries(lang) {
-    var opts = Array.prototype.slice.call(countrySel.options, 1, -1);
-    opts.forEach(function (o) { o.textContent = countryName(o.value, lang); });
-    opts.sort(function (a, b) { return a.textContent.localeCompare(b.textContent, lang); });
-    opts.forEach(function (o) { countrySel.insertBefore(o, otherOpt); });
-    otherOpt.textContent = lang === "de" ? "Anderes Land" : "Other country";
-  }
-  var nodes = document.querySelectorAll("[data-i18n]");
-  nodes.forEach(function (n) { n.setAttribute("data-en", n.textContent); });
-
-  function setLang(lang) {
-    if (lang !== "de") lang = "en";
-    document.documentElement.lang = lang;
-    nodes.forEach(function (n) {
-      var key = n.getAttribute("data-i18n");
-      n.textContent = lang === "en" ? n.getAttribute("data-en") : (T[lang][key] || n.getAttribute("data-en"));
-    });
-    document.querySelectorAll("[data-set-lang]").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-set-lang") === lang));
-    });
-    document.title = lang === "de"
-      ? "Stamp'em · Wiener Stempelpass · Demnächst"
-      : "Stamp'em · Vienna Tourist Passport · Coming soon";
-    fillCountries(lang);
-    try { localStorage.setItem("lang", lang); } catch (e) {}
-  }
-
-  document.querySelectorAll("[data-set-lang]").forEach(function (b) {
-    b.addEventListener("click", function () { setLang(b.getAttribute("data-set-lang")); });
-  });
-
-  function msg(key) {
-    var lang = document.documentElement.lang;
-    return lang === "de" ? T.de[key] : MSG_EN[key];
-  }
-  var form = document.getElementById("notify-form");
-  var out = document.getElementById("form-msg");
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var email = document.getElementById("notify-email");
-    var consent = document.getElementById("notify-consent");
-    if (!email.value || !email.checkValidity()) { out.textContent = msg("msgEmail"); email.focus(); return; }
-    if (!consent.checked) { out.textContent = msg("msgConsent"); consent.focus(); return; }
-    var endpoint = form.getAttribute("data-endpoint");
-    var cc = countrySel.value;
-    var country = cc === "OTHER" ? "Other" : (cc ? countryName(cc, "en") : "");
-    if (!endpoint) {
-      location.href = "mailto:stampem@acreative.at?subject=" + encodeURIComponent("Notify me: passport sales") +
-        "&body=" + encodeURIComponent("Please notify me when Stamp'em passport sales start: " + email.value + (country ? "\nCountry: " + country : ""));
-      out.textContent = msg("msgMail");
-      return;
-    }
-    var data = new URLSearchParams();
-    data.append(form.getAttribute("data-field-email"), email.value);
-    if (country) data.append(form.getAttribute("data-field-country"), country);
-    var btn = form.querySelector("button.submit");
-    btn.disabled = true;
-    // Google Forms sends no CORS headers, so the response can't be read; a network error is the only failure we can see.
-    fetch(endpoint, { method: "POST", body: data, mode: "no-cors" })
-      .then(function () { out.textContent = msg("msgOk"); form.reset(); })
-      .catch(function () { out.textContent = msg("msgErr"); })
-      .then(function () { btn.disabled = false; });
-  });
-
-  var saved = null;
-  try { saved = localStorage.getItem("lang"); } catch (e) {}
-  var param = new URLSearchParams(location.search).get("lang");
-  setLang(param || saved || ((navigator.language || "").toLowerCase().indexOf("de") === 0 ? "de" : "en"));
-</script>
-
-<script src="snow.js?v=3"></script>
+<script src="/site.js"></script>
+<script src="/snow.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,91 @@
+:root {
+  --red: #C8341C;
+  --red-deep: #B02C16;
+  --cream: #F6F2E9;
+  --cream-soft: rgba(246, 242, 233, .78);
+  --line: rgba(246, 242, 233, .35);
+  --card: rgba(0, 0, 0, .09);
+  --ink: #2A211D;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--red);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cream); }
+:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+header.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
+.brand { font-family: var(--serif); font-weight: 700; font-size: 20px; color: var(--cream); text-decoration: none; }
+.lang { display: inline-flex; border: 1.5px solid var(--cream); border-radius: 999px; overflow: hidden; }
+
+.hero { text-align: center; padding: 48px 0 72px; }
+.hero img.logo { width: 168px; height: 168px; transform: rotate(-4deg); filter: drop-shadow(0 8px 18px rgba(60, 10, 0, .3)); }
+.badge { display: inline-block; margin: 32px 0 18px; font: 700 12px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--cream); border: 1.5px dashed var(--cream); border-radius: 4px; padding: 8px 12px; }
+h1 { font-family: var(--serif); font-size: clamp(36px, 6vw, 58px); line-height: 1.1; margin: 0 0 14px; font-weight: 700; }
+.tagline { font-family: var(--serif); font-style: italic; font-size: clamp(19px, 2.6vw, 24px); color: var(--cream-soft); margin: 0 0 32px; }
+.cta, button.submit { display: inline-block; background: var(--cream); color: var(--red); text-decoration: none; font: 600 16px/1 var(--sans); padding: 15px 26px; border-radius: 999px; border: 0; cursor: pointer; }
+.cta:hover, button.submit:hover { background: #fff; }
+
+section { padding: 64px 0; border-top: 1px dashed var(--line); }
+h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 20px; font-weight: 700; }
+.eyebrow { font: 700 12px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--cream-soft); margin: 0 0 10px; }
+.lead { font-size: 19px; max-width: 680px; }
+p { margin: 0 0 16px; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 36px 0 28px; padding: 0; list-style: none; counter-reset: s; }
+.steps li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 20px; counter-increment: s; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--cream); font: 700 17px/1 var(--serif); margin-bottom: 12px; transform: rotate(-8deg); }
+.steps h3 { margin: 0 0 6px; font-size: 18px; }
+.steps p { margin: 0; color: var(--cream-soft); font-size: 15.5px; }
+.note { color: var(--cream-soft); font-size: 15.5px; max-width: 680px; }
+
+.notify { text-align: center; }
+.notify form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 24px auto 14px; max-width: 520px; }
+.notify input[type=email] { flex: 1 1 260px; font: 16px/1 var(--sans); padding: 14px 18px; border-radius: 999px; border: 1.5px solid var(--cream); background: transparent; color: var(--cream); }
+.notify select { flex: 1 1 100%; font: 16px/1.2 var(--sans); padding: 13px 18px; border-radius: 999px; border: 1.5px solid var(--cream); background: transparent; color: var(--cream); appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23F6F2E9' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 18px center; }
+.notify select option { color: #2A211D; background: #F6F2E9; }
+.notify input[type=email]::placeholder { color: var(--cream-soft); }
+.consent { display: flex; gap: 10px; align-items: flex-start; text-align: left; max-width: 520px; margin: 0 auto; font-size: 14px; color: var(--cream-soft); }
+.consent input { margin-top: 4px; accent-color: var(--cream); flex: none; width: 16px; height: 16px; }
+.form-msg { min-height: 1.6em; margin-top: 14px; font-weight: 600; }
+
+.founders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 24px; }
+.person { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.person .name { font-family: var(--serif); font-size: 21px; font-weight: 700; margin: 0; }
+.person .role { color: var(--cream-soft); font-size: 14.5px; margin: 2px 0 0; }
+.li { flex: none; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--cream); border: 1.5px solid var(--cream); border-radius: 999px; padding: 7px 12px; }
+.li:hover { background: var(--cream); color: var(--red); }
+.li svg { width: 15px; height: 15px; fill: currentColor; }
+
+.contact { text-align: center; }
+.contact .mail { font-family: var(--serif); font-size: clamp(22px, 4vw, 32px); font-weight: 700; text-decoration: none; border-bottom: 2px solid currentColor; }
+
+footer { padding: 28px 0 40px; color: var(--cream-soft); font-size: 14px; text-align: center; border-top: 1px dashed var(--line); }
+footer a { color: var(--cream); }
+
+@media (max-width: 720px) {
+  .steps, .founders { grid-template-columns: 1fr; }
+  .hero { padding: 28px 0 56px; }
+  section { padding: 52px 0; }
+}
+#snow { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 50; }
+@media (prefers-reduced-motion: reduce) { #snow { display: none; } }
+
+.lang a { font: 600 13px/1 var(--sans); letter-spacing: .06em; padding: 8px 14px; color: var(--cream); text-decoration: none; }
+.lang a[aria-current] { background: var(--cream); color: var(--red); }
+.lang a:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+
+.faq h3 { font-family: var(--serif); font-size: 20px; margin: 28px 0 6px; }
+.faq p { max-width: 680px; color: var(--cream-soft); }
+.sr { position: absolute; left: -9999px; }
