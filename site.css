@@ -60,6 +60,35 @@ p { margin: 0 0 16px; }
 .consent input { margin-top: 4px; accent-color: var(--cream); flex: none; width: 16px; height: 16px; }
 .form-msg { min-height: 1.6em; margin-top: 14px; font-weight: 600; }
 
+/* Clickable passport spread. The stamp spot is the empty box on page 09, in % of the page. */
+.spread { background: var(--cream); position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 32px 0 0; box-shadow: 0 18px 40px rgba(60, 10, 0, .35); border-radius: 6px; }
+.spread > img, .stamp-page > img { display: block; width: 100%; height: auto; }
+.spread > img { border-radius: 6px 0 0 6px; }
+.stamp-page { position: relative; }
+.stamp-page > img { border-radius: 0 6px 6px 0; }
+.spread::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 46%, rgba(42, 33, 29, .13) 50%, transparent 54%); }
+.stamp-spot { position: absolute; left: 7.06%; top: 27.57%; width: 86.24%; height: 53.93%; display: grid; place-items: center; }
+.stamp-hint { grid-area: 1 / 1; font: 600 14px/1 var(--sans); color: var(--red); border: 1.5px dashed currentColor; border-radius: 999px; padding: 11px 18px; }
+.stamp { position: absolute; left: 21.5%; top: 7.3%; width: 57%; height: auto; transform: rotate(var(--tilt, -6deg)); mix-blend-mode: multiply; }
+.stamp[hidden], .spread.stamped .stamp-hint { display: none; }
+.stamp.press { animation: press .42s cubic-bezier(.5, 0, .9, .5); }
+@keyframes press {
+  0% { opacity: 0; transform: rotate(calc(var(--tilt) + 5deg)) scale(1.7); }
+  60% { opacity: .55; transform: rotate(var(--tilt)) scale(.95); }
+  100% { opacity: 1; transform: rotate(var(--tilt)) scale(1); }
+}
+.stamp-btn { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+.spread:hover .stamp-hint { background: var(--red); color: var(--cream); }
+.spread-msg { min-height: 1.6em; margin: 18px 0 0; text-align: center; font-weight: 600; }
+@media (max-width: 720px) {
+  .spread { grid-template-columns: 1fr; }
+  .spread > img { border-radius: 6px 6px 0 0; }
+  .stamp-page > img { border-radius: 0 0 6px 6px; }
+  .spread::after { display: none; }
+}
+@media (min-width: 1000px) { .spread { width: min(1100px, 100vw - 64px); margin-left: 50%; transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .stamp.press { animation: none; } }
+
 .founders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 24px; }
 .person { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .person .name { font-family: var(--serif); font-size: 21px; font-weight: 700; margin: 0; }

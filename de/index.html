@@ -20,7 +20,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/site.css?v=3">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -106,6 +106,21 @@
       </ol>
 
       <p class="note">Wir bereiten die erste Ausgabe vor. Geplant sind rund 20 Stationen in der ganzen Stadt. Sammle alle Stempel und erhalte ein einzigartiges Wiener Geschenk.</p>
+    </section>
+
+    <section id="try" class="try">
+      <p class="eyebrow">Probier es aus</p>
+      <h2>Stemple eine Seite</h2>
+      <p class="lead">Das ist eine Beispielseite aus dem Pass (auf Englisch): Stephansplatz. Klick auf die Seiten, und der Stempel landet an seinem Platz.</p>
+      <div class="spread" id="spread">
+        <img src="/passport/stephansplatz-08.webp" width="1100" height="1564" loading="lazy" alt="Passseite 08, Stephansdom &amp; Stephansplatz: kurze Geschichten über den Südturm, Mozarts Hochzeit und die Anfänge des Doms, mit einem Stich des Doms.">
+        <div class="stamp-page">
+          <img src="/passport/stephansplatz-09.webp" width="1100" height="1564" loading="lazy" alt="Passseite 09 mit der Aufgabe, den Doppeladler auf dem Dach zu finden. Darunter ist ein leeres Feld für den Stempel.">
+          <span class="stamp-spot"><span class="stamp-hint" aria-hidden="true">Zum Stempeln klicken</span><img class="stamp" src="/passport/stephansplatz-stamp.webp" width="600" height="800" alt="" hidden></span>
+        </div>
+        <button type="button" class="stamp-btn" id="stamp-btn" aria-label="Die Seite Stephansplatz stempeln"></button>
+      </div>
+      <p class="spread-msg" id="stamp-msg" role="status" aria-live="polite"></p>
     </section>
 
     <section id="notify" class="notify">
@@ -194,7 +209,7 @@
   </footer>
 </div>
 
-<script src="/site.js"></script>
+<script src="/site.js?v=2"></script>
 <script src="/snow.js?v=3"></script>
 </body>
 </html>

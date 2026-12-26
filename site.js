@@ -2,6 +2,7 @@
 var LANG = document.documentElement.lang === "de" ? "de" : "en";
 var MSG = {
   en: {
+    stamped: "Stamped! Stephansplatz is in your passport.",
     msgEmail: "Please enter a valid email address.",
     msgConsent: "Please tick the consent box.",
     msgOk: "Thank you! We'll let you know when sales start.",
@@ -9,6 +10,7 @@ var MSG = {
     msgErr: "Sorry, that didn't work. Please write to stampem@acreative.at."
   },
   de: {
+    stamped: "Gestempelt! Der Stephansplatz ist in deinem Pass.",
     msgEmail: "Bitte gib eine gültige E-Mail-Adresse ein.",
     msgConsent: "Bitte bestätige die Einwilligung.",
     msgOk: "Danke! Wir melden uns, sobald der Verkauf startet.",
@@ -68,3 +70,26 @@ form.addEventListener("submit", function (e) {
     .catch(function () { out.textContent = msg("msgErr"); })
     .then(function () { btn.disabled = false; });
 });
+
+// Clickable passport pages: each click presses the stamp into its spot, at a slightly different angle.
+(function () {
+  var spread = document.getElementById("spread");
+  if (!spread) return;
+  var stamp = spread.querySelector(".stamp");
+  var note = document.getElementById("stamp-msg");
+  document.getElementById("stamp-btn").addEventListener("click", function () {
+    stamp.style.setProperty("--tilt", (-9 + Math.random() * 12).toFixed(1) + "deg");
+    stamp.hidden = false;
+    spread.classList.add("stamped");
+    stamp.classList.remove("press");
+    void stamp.offsetWidth; // restart the animation
+    stamp.classList.add("press");
+    note.textContent = msg("stamped");
+    // On phones the pages are stacked, so the stamp spot can be off screen.
+    var box = stamp.parentNode.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) {
+      var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      stamp.parentNode.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+    }
+  });
+})();
