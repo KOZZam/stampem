@@ -61,7 +61,7 @@ p { margin: 0 0 16px; }
 .form-msg { min-height: 1.6em; margin-top: 14px; font-weight: 600; }
 
 /* Clickable passport spread. The stamp spot is the empty box on page 09, in % of the page. */
-.spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 32px 0 0; box-shadow: 0 18px 40px rgba(60, 10, 0, .35); border-radius: 6px; }
+.spread { background: var(--cream); position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 32px 0 0; box-shadow: 0 18px 40px rgba(60, 10, 0, .35); border-radius: 6px; }
 .spread > img, .stamp-page > img { display: block; width: 100%; height: auto; }
 .spread > img { border-radius: 6px 0 0 6px; }
 .stamp-page { position: relative; }
